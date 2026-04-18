@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Profile - The Gilded Bean</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: rgba(0, 0, 0, 0.4);
+      color: white; overflow-x: hidden;
+    }
+    .bg-video {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      object-fit: cover; z-index: -1; opacity: 0.8; 
+    }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px; color: white; position: fixed; top: 0; width: 100%;
+      z-index: 1000; box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.4);
+    }
+    .logo { font-size: 24px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+    .logo a { color: white; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; align-items: center; }
+    .nav-links a { text-decoration: none; color: #1a1412; font-size: 16px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; transition: 0.3s; }
+    .nav-links a:hover { color: #8b5e3c; }
+
+    .scene {
+      padding-top: 150px; min-height: calc(100vh - 150px);
+      display: flex; justify-content: center; align-items: center;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px) saturate(1.8);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 40px;
+      width: 400px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .auth-card h2 {
+      margin: 0 0 20px 0; font-size: 28px; color: #fdfaf6; letter-spacing: 1px; text-transform: uppercase;
+    }
+    
+    .input-group { margin-bottom: 20px; text-align: left; }
+    .input-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 8px; color: #e2d1c3; }
+    .input-group input {
+      width: 100%; padding: 12px 15px; box-sizing: border-box;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px; color: white; font-size: 16px; outline: none; transition: border 0.3s;
+    }
+    .input-group input:focus { border-color: #f5d3a5; }
+    
+    .submit-btn {
+      width: 100%; padding: 14px; background: #c69c6d; color: #1a1412;
+      border: none; border-radius: 30px; font-weight: bold; font-size: 16px;
+      cursor: pointer; text-transform: uppercase; transition: transform 0.2s, background 0.2s;
+    }
+    .submit-btn:hover { background: #f5d3a5; transform: scale(1.05); }
+    
+    .error-msg { color: #ff6b6b; font-size: 14px; margin-bottom: 15px; min-height: 20px; }
+    .success-msg { color: #a8e6cf; font-size: 14px; margin-bottom: 15px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="cake1.mp4" type="video/mp4">
+  </video>
+
+  <header class="navbar">
+    <div class="logo"><a href="exp.html">The Gilded Bean</a></div>
+    <nav class="nav-links">
+      <a href="coffee.html">Coffee</a>
+      <a href="pastries.html">Pastries</a>
+      <a href="membership.html">Membership</a>
+      <a href="profile.html" id="authNavBtn" style="border: 2px solid #6d4c41; padding: 5px 15px; border-radius: 5px;">Profile</a>
+    </nav>
+  </header>
+
+  <div class="scene">
+    <!-- Profile Mode -->
+    <div class="auth-card" id="profileMode">
+      <h2>Your Profile</h2>
+      <div id="membershipBadge" style="margin-bottom: 20px; font-size: 14px; font-weight: bold; letter-spacing: 1px;"></div>
+      <div class="error-msg" id="profileError"></div>
+      <div class="success-msg" id="profileSuccess"></div>
+
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="profileName" placeholder="Your Name">
+      </div>
+      
+      <button class="submit-btn" onclick="handleUpdateProfile()">Save Changes</button>
+      
+      <div style="margin-top: 20px;">
+        <button class="submit-btn" style="background: transparent; border: 1px solid #c69c6d; color: #c69c6d;" onclick="handleLogout()">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const supabaseUrl = 'https://mtbmqybfdclnnsvhxhre.supabase.co';
+    const supabaseKey = 'sb_publishable_n8TIvMIBb9P6nENp8VwSuA_oK2e9O3g';
+    let dbClient;
+    try {
+       dbClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+    } catch (e) {
+       console.error("Supabase init failed", e);
+    }
+
+    function clearMsgs() {
+      document.getElementById('profileError').innerText = '';
+      document.getElementById('profileSuccess').innerText = '';
+    }
+
+    async function handleUpdateProfile() {
+      try {
+        clearMsgs();
+        const newName = document.getElementById('profileName').value;
+        if(!newName) return document.getElementById('profileError').innerText = 'Name cannot be empty';
+
+        const { data } = await dbClient.auth.getSession();
+        if(data && data.session) {
+          // Update the native user_metadata
+          const { error } = await dbClient.auth.updateUser({
+            data: { full_name: newName }
+          });
+          if (error) throw error;
+          
+          document.getElementById('profileSuccess').innerText = 'Profile updated successfully!';
+        }
+      } catch(err) {
+        document.getElementById('profileError').innerText = err.message || err;
+      }
+    }
+    
+    async function handleLogout() {
+       localStorage.removeItem('gilded_bean_mock_session');
+       localStorage.removeItem('gilded_bean_mock_name');
+       localStorage.removeItem('gilded_bean_logged_in');
+       if(dbClient) await dbClient.auth.signOut();
+       window.location.href = 'login.html';
+    }
+
+    async function loadProfile() {
+      // Membership check
+      const badge = document.getElementById('membershipBadge');
+      if (localStorage.getItem('gilded_bean_member') === 'true') {
+        badge.innerHTML = '<span style="color: #f4c542; text-shadow: 0 0 10px rgba(244,197,66,0.5);">★ GOLD MEMBER</span>';
+      } else {
+        badge.innerHTML = '<a href="membership.html" style="color: #c69c6d; text-decoration: underline;">Become a Member</a>';
+      }
+
+      try {
+        if (!dbClient) return;
+        const { data, error } = await dbClient.auth.getSession();
+        if (data && data.session) {
+           const user = data.session.user;
+           if(user && user.user_metadata && user.user_metadata.full_name) {
+               document.getElementById('profileName').value = user.user_metadata.full_name;
+           } else {
+               // Fallback: Check if they manually provided a profile before
+               const { data: profile } = await dbClient.from('profiles').select('name').eq('id', user.id).single();
+               if(profile) document.getElementById('profileName').value = profile.name;
+           }
+        } else {
+           // Not logged in? Clean up stale mock session data and route to login safely.
+           localStorage.removeItem('gilded_bean_logged_in');
+           localStorage.removeItem('gilded_bean_mock_session');
+           window.location.replace('login.html');
+        }
+      } catch(e) {}
+    }
+    
+    window.handleUpdateProfile = handleUpdateProfile;
+    window.handleLogout = handleLogout;
+
+    loadProfile();
+
+  </script>
+</body>
+</html>

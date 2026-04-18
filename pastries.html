@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Pastries - The Gilded Bean</title>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: rgba(0, 0, 0, 0.5);
+      /* darkened for video */
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0.8;
+    }
+
+    /* Navbar exact copy from exp.html */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 50px;
+      color: white;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2), 0 2px 16px 0 rgba(31, 38, 135, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #6d4c41;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: 0.3s;
+    }
+    .nav-links a:hover {
+      color: #1a1412;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      visibility: hidden;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 150px;
+      border-radius: 12px;
+      background: rgba(30, 20, 15, 0.5);
+      backdrop-filter: blur(16px) saturate(1.8);
+      -webkit-backdrop-filter: blur(16px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+      transform: translate(-50%, 10px);
+      padding: 8px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropdown:hover .dropdown-content {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .dropdown-content a {
+      color: #f7e7d4;
+      padding: 12px 20px;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+      font-size: 15px;
+    }
+
+    .dropdown-content a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    /* Page Content */
+    .page-title {
+      font-size: 40px;
+      text-align: center;
+      margin-top: 130px;
+      margin-bottom: 40px;
+      letter-spacing: 4px;
+      font-weight: bold;
+      color: #f7e7d4;
+    }
+
+    /* CSS Grid for Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 40px;
+      padding: 0 50px 100px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Card styling (Glassmorphism + Image Cover) */
+    .card {
+      position: relative;
+      height: 420px;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      /* glass style for border */
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* Image zoom on hover */
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease-in-out;
+      z-index: 0;
+    }
+
+    .card:hover img {
+      transform: scale(1.1);
+    }
+
+    /* Dark gradient overlay */
+    .card .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 40%, transparent 100%);
+      z-index: 1;
+    }
+
+    /* Top right cart button */
+    .cart-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .cart-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.05);
+    }
+
+    .cart-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Text content sliding up on hover */
+    .content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 25px;
+      z-index: 5;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+      transform: translateY(10px);
+    }
+
+    .card:hover .content {
+      transform: translateY(-5px);
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 0 0 5px 0;
+      color: #fff;
+    }
+
+    .details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 600;
+      color: #f5d3a5;
+    }
+
+    .rating {
+      font-size: 14px;
+      color: #f4c542;
+      letter-spacing: 2px;
+    }
+
+    .cart-notification {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(16px) saturate(1.8) brightness(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 15px 40px;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      
+      /* Hidden state */
+      transform: translate(-50%, 50px) scale(0.9);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .cart-notification.show {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Auth Modal */
+    .auth-modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.5); z-index: 3000;
+      display: none; justify-content: center; align-items: center;
+      backdrop-filter: blur(8px);
+    }
+    .auth-modal {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(16px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 40px; border-radius: 20px;
+      text-align: center; color: white;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .auth-modal h2 { margin-top: 0; letter-spacing: 1px; text-transform: uppercase; }
+    .auth-modal p { font-size: 16px; margin-bottom: 25px; }
+    .auth-modal-btn {
+      display: inline-block; padding: 12px 30px;
+      background: #c69c6d; color: #1a1412; font-weight: bold; border-radius: 30px;
+      text-decoration: none; cursor: pointer; border: none; font-size: 16px;
+      transition: all 0.3s;
+    }
+    .auth-modal-btn:hover { background: #f5d3a5; transform: scale(1.05); }
+    .auth-modal-close {
+      display: inline-block; margin-left: 15px; padding: 12px 30px;
+      background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 30px;
+      text-decoration: none; cursor: pointer; font-size: 16px; transition: all 0.3s;
+    }
+    .auth-modal-close:hover { background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+
+<body>
+
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="cake1.mp4" type="video/mp4">
+  </video>
+
+  <header class="navbar">
+    <div class="logo"><a href="exp.html" style="color:white; text-decoration:none;">The Gilded Bean</a></div>
+    <nav class="nav-links">
+      <div class="dropdown">
+        <a href="javascript:void(0)" class="dropbtn">Menu</a>
+        <div class="dropdown-content">
+          <a href="coffee.html">Coffee</a>
+          <a href="pastries.html">Pastries</a>
+        </div>
+      </div>
+      <a href="about.html">About Us</a>
+      <a href="membership.html">Membership</a>
+      <a href="login.html" id="authNavBtn" style="border: 2px solid #6d4c41; padding: 5px 15px; border-radius: 5px;">Log In</a>
+    </nav>
+  </header>
+
+  <h1 class="page-title">OUR PASTRIES</h1>
+
+  <div class="grid">
+    <!-- Card 1 -->
+    <div class="card" onclick="window.location.href='item.html?name=Butter Croissant'">
+      <img src="butter.jpeg" alt="Butter Croissant">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Butter Croissant')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Butter Croissant</h2>
+        <div class="details">
+          <span class="price">₹280</span>
+          <span class="rating">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card" onclick="window.location.href='item.html?name=Blueberry Muffin'">
+      <img src="https://images.unsplash.com/photo-1603532648955-039310d9ed75?auto=format&fit=crop&q=80&w=600&h=800"
+        alt="Blueberry Muffin">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Blueberry Muffin')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Blueberry Muffin</h2>
+        <div class="details">
+          <span class="price">₹250</span>
+          <span class="rating">★★★★☆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card" onclick="window.location.href='item.html?name=Assorted Macarons'">
+      <img src="https://picsum.photos/id/431/600/800" alt="French Macarons">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Assorted Macarons')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Assorted Macarons</h2>
+        <div class="details">
+          <span class="price">₹500</span>
+          <span class="rating">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card" onclick="window.location.href='item.html?name=Glazed Choco Donut'">
+      <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&q=80&w=600&h=800"
+        alt="Chocolate Donut">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Glazed Chocolate Donut')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Glazed Choco Donut</h2>
+        <div class="details">
+          <span class="price">₹260</span>
+          <span class="rating">★★★★☆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card" onclick="window.location.href='item.html?name=Lemon Tart'">
+      <img src="https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&q=80&w=600&h=800"
+        alt="Lemon Tart">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Lemon Tart')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Lemon Tart</h2>
+        <div class="details">
+          <span class="price">₹320</span>
+          <span class="rating">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="card" onclick="window.location.href='item.html?name=Chocolate Éclair'">
+      <img src="eclair.jpeg" alt="Chocolate Éclair">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Chocolate Éclair')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Chocolate Éclair</h2>
+        <div class="details">
+          <span class="price">₹350</span>
+          <span class="rating">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 7 -->
+    <div class="card" onclick="window.location.href='item.html?name=Cinnamon Roll'">
+      <img src="https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&q=80&w=600&h=800"
+        alt="Cinnamon Roll">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Cinnamon Roll')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Cinnamon Roll</h2>
+        <div class="details">
+          <span class="price">₹280</span>
+          <span class="rating">★★★★☆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 8 -->
+    <div class="card" onclick="window.location.href='item.html?name=Red Velvet Cake'">
+      <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=600&h=800"
+        alt="Red Velvet Cake">
+      <div class="overlay"></div>
+      <button class="cart-btn" onclick="event.stopPropagation(); addToCart('Red Velvet Cake')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+      <div class="content">
+        <h2 class="title">Red Velvet Cake</h2>
+        <div class="details">
+          <span class="price">₹450</span>
+          <span class="rating">★★★★★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-notification" id="cartNotification">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="8" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+    </svg>
+    <span id="cartMsg" style="margin-right: 15px;">0 items</span>
+    <button onclick="window.location.href='cart.html'" style="background: white; color: #1a1412; border: none; padding: 8px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">View Cart</button>
+  </div>
+
+  <script>
+    const priceList = {
+      'Butter Croissant': 280,
+      'Blueberry Muffin': 250,
+      'Assorted Macarons': 500,
+      'Glazed Choco Donut': 260,
+      'Lemon Tart': 320,
+      'Chocolate Éclair': 350,
+      'Cinnamon Roll': 280,
+      'Red Velvet Cake': 450
+    };
+
+    function addToCart(itemName) {
+      let cart = {};
+      try {
+        const stored = localStorage.getItem('cart');
+        if (stored) {
+          cart = JSON.parse(stored);
+          if (typeof cart !== 'object' || cart === null) cart = {};
+        }
+      } catch(e) { }
+
+      if(cart[itemName]) {
+        cart[itemName].quantity += 1;
+      } else {
+        cart[itemName] = { price: priceList[itemName] || 0, quantity: 1 };
+      }
+
+      try {
+        localStorage.setItem('cart', JSON.stringify(cart));
+      } catch(e) {}
+      
+      let cartCount = Object.values(cart).reduce((sum, item) => sum + (item.quantity || 1), 0);
+
+      const notification = document.getElementById('cartNotification');
+      const msg = document.getElementById('cartMsg');
+      
+      if (msg) msg.textContent = cartCount + ' item' + (cartCount !== 1 ? 's' : '') + ' in cart';
+      if (notification) notification.classList.add('show');
+    }
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('gilded_bean_logged_in') === 'true' || localStorage.getItem('gilded_bean_mock_session') === 'true') {
+         const authBtn = document.getElementById('authNavBtn');
+         if(authBtn) {
+           authBtn.textContent = 'Profile';
+           authBtn.href = 'profile.html';
+         }
+      }
+    });
+  </script>
+</body>
+</html>

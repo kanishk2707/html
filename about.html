@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About Us - The Gilded Bean</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: rgba(0, 0, 0, 0.5);
+      color: white; overflow-x: hidden;
+    }
+    .bg-video {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      object-fit: cover; z-index: -1; opacity: 0.7; 
+    }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px; color: white; position: fixed; top: 0; width: 100%;
+      z-index: 1000; box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.4);
+    }
+    .logo { font-size: 24px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+    .logo a { color: white; text-decoration: none; }
+    .nav-links { display: flex; gap: 30px; align-items: center; }
+    .nav-links a { text-decoration: none; color: #1a1412; font-size: 16px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; transition: 0.3s; }
+    .nav-links a:hover { color: #8b5e3c; }
+    
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-content {
+      visibility: hidden; position: absolute; top: 100%; left: 50%;
+      transform: translateX(-50%) translateY(10px); min-width: 150px; border-radius: 12px;
+      background: rgba(30, 20, 15, 0.5); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2); opacity: 0; transition: all 0.3s;
+      padding: 8px 0; display: flex; flex-direction: column; z-index: 1000;
+    }
+    .dropdown:hover .dropdown-content { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+    .dropdown-content a { color: #f7e7d4; padding: 12px 20px; text-align: center; }
+    .dropdown-content a:hover { background-color: rgba(255, 255, 255, 0.15); color: #fff; }
+
+    .scene {
+      padding: 150px 20px 100px 20px; min-height: calc(100vh - 150px);
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+
+    .about-card {
+      background: rgba(20, 10, 5, 0.4);
+      backdrop-filter: blur(25px) saturate(1.8);
+      -webkit-backdrop-filter: blur(25px) saturate(1.8);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 60px 80px;
+      width: 1000px;
+      max-width: 90%;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.2);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .about-card::before {
+      content: '';
+      position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(198, 156, 109, 0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .about-card h1 {
+      margin: 0 0 30px 0; font-size: 45px; color: #fdfaf6; letter-spacing: 4px; text-transform: uppercase;
+      font-weight: 300; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 20px;
+    }
+    
+    .about-text {
+      color: #e2d1c3; font-size: 18px; line-height: 2; margin-bottom: 30px; text-align: justify;
+    }
+    
+    .stat-row {
+      display: flex; justify-content: center; gap: 50px; margin-top: 50px; flex-wrap: wrap;
+    }
+    .stat {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .stat-number {
+      font-size: 40px; color: #f4c542; font-weight: bold; margin-bottom: 5px;
+    }
+    .stat-label {
+      font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.6);
+    }
+    
+  </style>
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="coffeevid1.mp4" type="video/mp4">
+  </video>
+
+  <header class="navbar">
+    <div class="logo"><a href="exp.html">The Gilded Bean</a></div>
+    <nav class="nav-links">
+      <div class="dropdown">
+        <a href="javascript:void(0)" class="dropbtn">Menu</a>
+        <div class="dropdown-content">
+          <a href="coffee.html">Coffee</a>
+          <a href="pastries.html">Pastries</a>
+        </div>
+      </div>
+      <a href="about.html">About Us</a>
+      <a href="membership.html">Membership</a>
+      <a href="login.html" id="authNavBtn" style="border: 2px solid #6d4c41; padding: 5px 15px; border-radius: 5px;">Log In</a>
+    </nav>
+  </header>
+
+  <div class="scene">
+    <div class="about-card">
+      <h1>Our Origin Story</h1>
+      
+      <p class="about-text">
+        Established deep in the heart of the metropolis, <strong>The Gilded Bean Roastery</strong> was born out of an absolute refusal to compromise. We believed that coffee was not merely a caffeinated commodity, but a complex, volatile, and profoundly beautiful scientific process.
+      </p>
+      
+      <p class="about-text">
+        Over the past decade, our master roasters have traveled the globe, isolating single-origin beans at the absolute perfect altitudes in Chennai, Bangalore, and Salem. By utilizing heavily guarded micro-roasting algorithms, we lock the volatile aromatic compounds directly into the lattice of the bean before perfectly grinding it through our proprietary machinery.
+      </p>
+
+      <p class="about-text">
+        Every pastry is rolled by hand before dawn. Every shot of espresso is timed to the microsecond. The gold standard is the only standard we recognize. Welcome to The Gilded Bean.
+      </p>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-number">2026</div>
+          <div class="stat-label">Founded</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">14</div>
+          <div class="stat-label">Branches</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">8</div>
+          <div class="stat-label">Awards</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sync auth button
+      if (localStorage.getItem('gilded_bean_logged_in') === 'true' || localStorage.getItem('gilded_bean_mock_session') === 'true') {
+         const authBtn = document.getElementById('authNavBtn');
+         if(authBtn) {
+           authBtn.textContent = 'Profile';
+           authBtn.href = 'profile.html';
+         }
+      }
+    });
+  </script>
+</body>
+</html>

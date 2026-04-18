@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Cart - The Gilded Bean</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: rgba(0, 0, 0, 0.5); /* darkened for video */
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0.8; 
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 50px;
+      color: white;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.4);
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .logo a {
+      color: white;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #6d4c41;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: 0.3s;
+    }
+    .nav-links a:hover {
+      color: #1a1412;
+    }
+
+    /* Glassmorphic Cart Interactive Overview */
+    .cart-overview {
+      padding: 130px 50px 100px;
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .overview-title {
+      font-size: 32px;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    
+    .glass-items-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .glass-item {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px) saturate(1.8);
+      -webkit-backdrop-filter: blur(16px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 15px 25px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, background 0.3s;
+    }
+    .glass-item:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .item-thumbnail {
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-right: 25px;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .item-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+    }
+    .item-price {
+      color: #f5d3a5;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(0,0,0,0.3);
+      padding: 5px 20px;
+      border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .qty-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .qty-btn:hover {
+      color: #f5d3a5;
+    }
+    .qty-text {
+      font-size: 18px;
+      font-weight: bold;
+      width: 25px;
+      text-align: center;
+    }
+    
+    .cart-summary {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .cart-summary-total {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .summary-label {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ccc;
+    }
+    .cart-summary h3 {
+      margin: 0;
+      color: #f5d3a5;
+      font-size: 32px;
+    }
+    .print-btn {
+      background: #f4c542;
+      color: #1a1412;
+      border: none;
+      padding: 15px 35px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 40px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+    .print-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(244, 197, 66, 0.5);
+    }
+
+    /* The Billing Machine Scene */
+    .scene {
+      padding-top: 150px;
+      min-height: calc(100vh - 150px);
+      display: none; /* Flex when printing */
+      flex-direction: column;
+      align-items: center;
+    }
+    .machine-slot {
+      width: 380px;
+      height: 15px;
+      background: #090605;
+      border-radius: 10px;
+      border: 2px solid #3d2b1f;
+      position: relative;
+      box-shadow: inset 0 8px 10px rgba(0,0,0,0.9), 0 5px 15px rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+    .machine-slot::after {
+      content: '';
+      position: absolute;
+      top: -15px; left: -10px; right: -10px; height: 15px;
+      background: linear-gradient(to bottom, #3d2b1f, #1a1412);
+      border-radius: 10px 10px 0 0;
+    }
+    .receipt-container {
+      width: 340px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 5;
+      margin-top: -5px; 
+      overflow: hidden;
+    }
+    .receipt {
+      background: #fdfaf6;
+      color: #222;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 30px 25px 50px 25px;
+      box-sizing: border-box;
+      transform: translateY(-100%);
+      position: relative;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+    .receipt.animate-print {
+      animation: printReceipt 2.5s steps(40, end) forwards;
+    }
+    .receipt::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      background: linear-gradient(135deg, transparent 25%, transparent 25%) -10px 0, linear-gradient(225deg, transparent 25%, transparent 25%) -10px 0, linear-gradient(315deg, #fdfaf6 25%, transparent 25%), linear-gradient(45deg, #fdfaf6 25%, transparent 25%);
+      background-size: 20px 20px;
+      background-color: transparent;
+    }
+
+    @keyframes printReceipt {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(0); }
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px dashed #999;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    .receipt-header h2 { margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; color:#000; }
+    .receipt-header p { margin: 5px 0 0; font-size: 13px; color: #555; }
+    .print-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+      font-size: 15px;
+      font-weight: bold;
+      color: #111;
+    }
+    .print-item-name {
+      flex: 1;
+      margin-left: 10px;
+    }
+    .empty-cart-text {
+      text-align: center;
+      color: #ccc;
+      padding: 50px 0;
+      font-size: 20px;
+      font-style: italic;
+    }
+    .receipt-total {
+      border-top: 2px dashed #999;
+      padding-top: 15px;
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 900;
+      color: #000;
+    }
+
+    .checkout-btn {
+      display: block;
+      width: 250px;
+      margin: 40px auto 10px auto;
+      padding: 15px;
+      background: #c69c6d;
+      color: #1a1412;
+      text-align: center;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-weight: bold;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 0;
+      font-size: 16px;
+      letter-spacing: 2px;
+      pointer-events: none;
+    }
+    .checkout-btn.show {
+      animation: fadeIn 1s 0.5s forwards;
+      pointer-events: auto;
+    }
+    .checkout-btn:hover {
+      background: #f5d3a5;
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(245, 211, 165, 0.4);
+    }
+    
+    .clear-cart {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 10px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .clear-cart.show {
+      animation: fadeIn 1s 1s forwards;
+      pointer-events: auto;
+    }
+    .clear-cart:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="coffeevid1.mp4" type="video/mp4">
+  </video>
+
+  <header class="navbar">
+    <div class="logo"><a href="exp.html">The Gilded Bean</a></div>
+    <nav class="nav-links">
+      <a href="coffee.html">Coffee</a>
+      <a href="pastries.html">Pastries</a>
+      <a href="membership.html">Membership</a>
+      <a href="login.html" id="authNavBtn" style="border: 2px solid #6d4c41; padding: 5px 15px; border-radius: 5px;">Log In</a>
+    </nav>
+  </header>
+
+  <!-- Interactive Glass Cart List View -->
+  <div class="cart-overview" id="cart-overview-view">
+    <div class="overview-title">YOUR CART</div>
+    <div class="glass-items-wrapper" id="glass-items-list">
+      <!-- Injected via JS -->
+    </div>
+    
+    <div class="cart-summary" id="cart-summary">
+      <div class="cart-summary-total">
+        <span class="summary-label">Grand Total</span>
+        <h3 id="overview-total">₹0</h3>
+      </div>
+      <button class="print-btn" onclick="startPrinting()">Print Bill & Checkout</button>
+    </div>
+  </div>
+
+  <!-- The Billing Animation Scene View -->
+  <div class="scene" id="scene-view">
+    <div class="machine-slot"></div>
+    <div class="receipt-container">
+      <div class="receipt" id="receipt">
+        <div class="receipt-header">
+          <h2>Order Receipt</h2>
+          <p>The Gilded Bean Roastery</p>
+          <p id="date-time"></p>
+        </div>
+        <div id="receipt-items">
+          <!-- Items injected via JS -->
+        </div>
+        <div class="receipt-total">
+          <span>TOTAL</span>
+          <span id="receipt-total-price">₹0</span>
+        </div>
+      </div>
+    </div>
+    
+    <button class="checkout-btn" id="checkoutBtn" onclick="alert('Proceeding to secure checkout payment...')">Pay Now</button>
+    <button class="clear-cart" id="clearBtn" onclick="clearCart()">Empty Cart & Return</button>
+  </div>
+
+  <script>
+    document.getElementById('date-time').textContent = new Date().toLocaleString();
+
+    const imageList = {
+      'Artisan Latte': 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&q=80&w=200&h=200',
+      'Double Espresso': 'double.jpeg',
+      'Vanilla Cappuccino': 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&q=80&w=200&h=200',
+      'Iced Americano': 'iced.jpg',
+      'Flat White': 'https://images.unsplash.com/photo-1579992357154-faf4bde95b3d?auto=format&fit=crop&q=80&w=200&h=200',
+      'Caramel Macchiato': 'https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&q=80&w=200&h=200',
+      'Mocha': 'https://picsum.photos/id/63/200/200',
+      'Cold Brew': 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=200&h=200',
+      'Butter Croissant': 'butter.jpeg',
+      'Blueberry Muffin': 'https://images.unsplash.com/photo-1603532648955-039310d9ed75?auto=format&fit=crop&q=80&w=200&h=200',
+      'Assorted Macarons': 'https://picsum.photos/id/431/200/200',
+      'Glazed Choco Donut': 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&q=80&w=200&h=200',
+      'Lemon Tart': 'https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&q=80&w=200&h=200',
+      'Chocolate Éclair': 'eclair.jpeg',
+      'Cinnamon Roll': 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&q=80&w=200&h=200',
+      'Red Velvet Cake': 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=200&h=200'
+    };
+
+    function renderCartOverview() {
+      const container = document.getElementById('glass-items-list');
+      const cart = JSON.parse(localStorage.getItem('cart')) || {};
+      let total = 0;
+      let html = '';
+      
+      const itemKeys = Object.keys(cart);
+      if (itemKeys.length === 0) {
+        container.innerHTML = '<div class="empty-cart-text">No items in your cart. Time to order some coffee!</div>';
+        document.getElementById('cart-summary').style.display = 'none';
+        return;
+      }
+      
+      document.getElementById('cart-summary').style.display = 'flex';
+
+      itemKeys.forEach(name => {
+        const item = cart[name];
+        total += item.price * item.quantity;
+        const imgUrl = imageList[name] || 'https://loremflickr.com/200/200/coffee';
+        
+        html += `
+          <div class="glass-item">
+            <img src="${imgUrl}" class="item-thumbnail" alt="${name}">
+            <div class="item-details">
+              <span class="item-title">${name}</span>
+              <span class="item-price">₹${item.price}</span>
+            </div>
+            <div class="quantity-controls">
+              <button class="qty-btn" onclick="updateQty('${name}', -1)">−</button>
+              <span class="qty-text">${item.quantity}</span>
+              <button class="qty-btn" onclick="updateQty('${name}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+      
+      // Discount logic
+      if (localStorage.getItem('gilded_bean_member') === 'true') {
+         const discount = total * 0.10;
+         total = total - discount;
+         html += `<div style="text-align: right; color: #f4c542; font-weight: bold; width: 100%; margin-top: 15px; letter-spacing: 1px;">★ Gold Member Savings (10%): -₹${discount.toFixed(0)}</div>`;
+      }
+
+      container.innerHTML = html;
+      document.getElementById('overview-total').textContent = '₹' + Math.floor(total);
+    }
+
+    function updateQty(name, delta) {
+      let cart = JSON.parse(localStorage.getItem('cart')) || {};
+      if (cart[name]) {
+        cart[name].quantity += delta;
+        if (cart[name].quantity <= 0) {
+          delete cart[name];
+        }
+        localStorage.setItem('cart', JSON.stringify(cart));
+        renderCartOverview();
+      }
+    }
+
+    function startPrinting() {
+      // Hide Overview, show Scene
+      document.getElementById('cart-overview-view').style.display = 'none';
+      document.getElementById('scene-view').style.display = 'flex';
+      
+      // Compute data for printing
+      const receiptItems = document.getElementById('receipt-items');
+      const cart = JSON.parse(localStorage.getItem('cart')) || {};
+      let total = 0;
+      let html = '';
+      
+      const itemKeys = Object.keys(cart);
+      itemKeys.forEach(name => {
+        const item = cart[name];
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        html += `
+          <div class="print-item">
+            <span>${item.quantity}x</span>
+            <span class="print-item-name">${name}</span>
+            <span>₹${itemTotal}</span>
+          </div>
+        `;
+      });
+      
+      if (localStorage.getItem('gilded_bean_member') === 'true') {
+         const discount = total * 0.10;
+         total = total - discount;
+         html += `
+           <div class="print-item">
+             <span></span>
+             <span class="print-item-name" style="color:#222; font-weight:bold;">MEMBER DISCOUNT (10%)</span>
+             <span style="color:#222; font-weight:bold;">-₹${discount.toFixed(0)}</span>
+           </div>
+         `;
+      }
+      
+      receiptItems.innerHTML = html;
+      document.getElementById('receipt-total-price').textContent = '₹' + Math.floor(total);
+      
+      // Trigger the printing animation
+      setTimeout(() => {
+        document.getElementById('receipt').classList.add('animate-print');
+        if (itemKeys.length > 0) {
+          document.getElementById('checkoutBtn').classList.add('show');
+          document.getElementById('clearBtn').classList.add('show');
+        }
+      }, 100);
+    }
+    
+    function clearCart() {
+      localStorage.removeItem('cart');
+      
+      // Reset animations and flip views
+      document.getElementById('receipt').classList.remove('animate-print');
+      document.getElementById('checkoutBtn').classList.remove('show');
+      document.getElementById('clearBtn').classList.remove('show');
+      
+      document.getElementById('cart-overview-view').style.display = 'flex';
+      document.getElementById('scene-view').style.display = 'none';
+      
+      renderCartOverview();
+    }
+
+    // Run on loud
+    window.onload = renderCartOverview;
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('gilded_bean_logged_in') === 'true' || localStorage.getItem('gilded_bean_mock_session') === 'true') {
+         const authBtn = document.getElementById('authNavBtn');
+         if(authBtn) {
+           authBtn.textContent = 'Profile';
+           authBtn.href = 'profile.html';
+         }
+      }
+    });
+  </script>
+</body>
+</html>
